@@ -10,6 +10,7 @@ body{
     margin:0;
     font-family:sans-serif;
     background:#f3f3f3;
+    transition:.3s;
 }
 
 header{
@@ -25,6 +26,15 @@ header{
     padding:10px;
     border:none;
     border-radius:8px;
+    margin:5px;
+}
+
+button{
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    margin:5px;
 }
 
 #pokemon-list{
@@ -72,13 +82,38 @@ header{
 #modal img{
     width:180px;
 }
+
+.dark{
+    background:#111;
+    color:white;
+}
+
+.dark .card{
+    background:#222;
+    color:white;
+}
+
+.dark #modal-content{
+    background:#222;
+    color:white;
+}
 </style>
 </head>
+
 <body>
 
 <header>
     <h1>📕 포켓몬 전국도감</h1>
+
     <input id="search" placeholder="포켓몬 검색">
+
+    <button onclick="randomPokemon()">
+        🎲 랜덤
+    </button>
+
+    <button onclick="toggleDarkMode()">
+        🌙 다크모드
+    </button>
 </header>
 
 <div id="pokemon-list"></div>
@@ -91,12 +126,13 @@ header{
 </div>
 
 <script>
+
 const list = document.getElementById("pokemon-list");
 const search = document.getElementById("search");
 
 let pokemonData = [];
 
-async function loadPokemon() {
+async function loadPokemon(){
 
     for(let i=1;i<=151;i++){
 
@@ -115,6 +151,7 @@ async function loadPokemon() {
 function createCard(data){
 
     const card = document.createElement("div");
+
     card.className = "card";
 
     card.innerHTML = `
@@ -147,27 +184,72 @@ function showPokemon(data){
         ${data.stats.map(
             s=>`${s.stat.name}: ${s.base_stat}`
         ).join("<br>")}
+
+        <br><br>
+
+        <button onclick="favoritePokemon(${data.id})">
+            ⭐ 즐겨찾기
+        </button>
     `;
 
     document.getElementById("modal").style.display = "block";
+}
+
+function favoritePokemon(id){
+
+    let favorites =
+        JSON.parse(
+            localStorage.getItem("favorites")
+        ) || [];
+
+    if(!favorites.includes(id)){
+        favorites.push(id);
+    }
+
+    localStorage.setItem(
+        "favorites",
+        JSON.stringify(favorites)
+    );
+
+    alert("즐겨찾기에 추가!");
 }
 
 function closeModal(){
     document.getElementById("modal").style.display = "none";
 }
 
+function randomPokemon(){
+
+    const random =
+        pokemonData[
+            Math.floor(
+                Math.random() * pokemonData.length
+            )
+        ];
+
+    showPokemon(random);
+}
+
+function toggleDarkMode(){
+    document.body.classList.toggle("dark");
+}
+
 search.addEventListener("input",()=>{
 
-    const value = search.value.toLowerCase();
+    const value =
+        search.value.toLowerCase();
 
     list.innerHTML = "";
 
     pokemonData
-        .filter(p=>p.name.includes(value))
+        .filter(
+            p=>p.name.includes(value)
+        )
         .forEach(createCard);
 });
 
 loadPokemon();
+
 </script>
 
 </body>
