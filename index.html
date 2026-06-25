@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>포켓몬 도감</title>
+
+<style>
+body{
+    margin:0;
+    font-family:sans-serif;
+    background:#f3f3f3;
+}
+
+header{
+    background:#e53935;
+    color:white;
+    padding:15px;
+    text-align:center;
+}
+
+#search{
+    width:300px;
+    max-width:80%;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+}
+
+#pokemon-list{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+    gap:12px;
+    padding:20px;
+}
+
+.card{
+    background:white;
+    border-radius:12px;
+    padding:10px;
+    text-align:center;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.card:hover{
+    transform:scale(1.05);
+}
+
+.card img{
+    width:96px;
+    height:96px;
+}
+
+#modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.7);
+}
+
+#modal-content{
+    background:white;
+    width:90%;
+    max-width:500px;
+    margin:50px auto;
+    padding:20px;
+    border-radius:15px;
+    text-align:center;
+}
+
+#modal img{
+    width:180px;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>📕 포켓몬 전국도감</h1>
+    <input id="search" placeholder="포켓몬 검색">
+</header>
+
+<div id="pokemon-list"></div>
+
+<div id="modal">
+    <div id="modal-content">
+        <button onclick="closeModal()">닫기</button>
+        <div id="detail"></div>
+    </div>
+</div>
+
+<script>
+const list = document.getElementById("pokemon-list");
+const search = document.getElementById("search");
+
+let pokemonData = [];
+
+async function loadPokemon() {
+
+    for(let i=1;i<=151;i++){
+
+        const res = await fetch(
+            `https://pokeapi.co/api/v2/pokemon/${i}`
+        );
+
+        const data = await res.json();
+
+        pokemonData.push(data);
+
+        createCard(data);
+    }
+}
+
+function createCard(data){
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML = `
+        <img src="${data.sprites.front_default}">
+        <p>No.${data.id}</p>
+        <strong>${data.name}</strong>
+    `;
+
+    card.onclick = ()=>showPokemon(data);
+
+    list.appendChild(card);
+}
+
+function showPokemon(data){
+
+    document.getElementById("detail").innerHTML = `
+        <h2>No.${data.id} ${data.name}</h2>
+
+        <img src="${data.sprites.other["official-artwork"].front_default}">
+
+        <p><b>타입</b><br>
+        ${data.types.map(t=>t.type.name).join(" / ")}</p>
+
+        <p><b>키</b><br>${data.height/10}m</p>
+
+        <p><b>몸무게</b><br>${data.weight/10}kg</p>
+
+        <h3>종족값</h3>
+
+        ${data.stats.map(
+            s=>`${s.stat.name}: ${s.base_stat}`
+        ).join("<br>")}
+    `;
+
+    document.getElementById("modal").style.display = "block";
+}
+
+function closeModal(){
+    document.getElementById("modal").style.display = "none";
+}
+
+search.addEventListener("input",()=>{
+
+    const value = search.value.toLowerCase();
+
+    list.innerHTML = "";
+
+    pokemonData
+        .filter(p=>p.name.includes(value))
+        .forEach(createCard);
+});
+
+loadPokemon();
+</script>
+
+</body>
+</html>
